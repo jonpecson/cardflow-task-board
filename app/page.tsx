@@ -37,6 +37,17 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleDeleteBoard(id: string) {
+    dispatch({ type: "DELETE_BOARD", payload: id });
+    try {
+      await boardService.deleteBoard(id);
+    } catch (err) {
+      console.error(err);
+      const boards = await boardService.fetchBoards();
+      dispatch({ type: "SET_BOARDS", payload: boards });
+    }
+  }
+
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -89,7 +100,7 @@ export default function DashboardPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {boards.map((board) => (
-              <BoardCard key={board.id} board={board} />
+              <BoardCard key={board.id} board={board} onDelete={handleDeleteBoard} />
             ))}
           </div>
         )}
