@@ -108,6 +108,16 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run db:seed` | Seed database with sample data |
 | `npm run db:migrate` | Run Prisma migrations |
 
+## Tech Stack
+
+- Next.js 14 with App Router
+- React 18
+- TypeScript
+- Prisma ORM
+- PostgreSQL (AWS RDS)
+- Tailwind CSS
+- @dnd-kit/core (drag-and-drop)
+
 ## Features
 
 - **Dashboard**: View all boards with task counts, create new boards
