@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { useDraggable } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
 import { Task, TaskStatus, STATUS_LABELS, PRIORITY_LABELS } from "@/lib/types";
 import { Select } from "@/components/ui/Select";
 
@@ -8,6 +10,7 @@ interface TaskCardProps {
   task: Task;
   onUpdateTask: (id: string, updates: Partial<Task>) => void;
   onDeleteTask: (id: string) => void;
+  isDragOverlay?: boolean;
 }
 
 const priorityColors: Record<string, string> = {
@@ -16,10 +19,26 @@ const priorityColors: Record<string, string> = {
   low: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
 };
 
-export function TaskCard({ task, onUpdateTask, onDeleteTask }: TaskCardProps) {
+export function TaskCard({ task, onUpdateTask, onDeleteTask, isDragOverlay }: TaskCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(task.title);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    isDragging,
+  } = useDraggable({
+    id: task.id,
+    data: { task },
+    disabled: isEditing,
+  });
+
+  const style = transform
+    ? { transform: CSS.Translate.toString(transform) }
+    : undefined;
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -63,7 +82,19 @@ export function TaskCard({ task, onUpdateTask, onDeleteTask }: TaskCardProps) {
   }));
 
   return (
-    <div className="glass glass-hover rounded-xl p-3.5 group">
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...listeners}
+      {...attributes}
+      className={`glass rounded-xl p-3.5 group ${
+        isDragOverlay
+          ? "glass-dragging"
+          : isDragging
+          ? "opacity-30"
+          : "glass-hover cursor-grab active:cursor-grabbing"
+      }`}
+    >
       {/* Title - click to edit */}
       {isEditing ? (
         <input

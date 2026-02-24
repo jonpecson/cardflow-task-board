@@ -55,6 +55,11 @@
            active:scale-[0.98]
            transition-all duration-200;
   }
+
+  .glass-dragging {
+    @apply bg-white/10 backdrop-blur-xl border border-white/10 shadow-2xl
+           ring-2 ring-indigo-400/40;
+  }
 }
 
 /* Scrollbar styling */

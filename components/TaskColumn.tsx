@@ -1,5 +1,6 @@
 "use client";
 
+import { useDroppable } from "@dnd-kit/core";
 import { Task, TaskStatus, STATUS_LABELS } from "@/lib/types";
 import { TaskCard } from "./TaskCard";
 
@@ -22,8 +23,17 @@ export function TaskColumn({
   onUpdateTask,
   onDeleteTask,
 }: TaskColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: status,
+  });
+
   return (
-    <div className="glass-surface rounded-2xl p-4 flex flex-col min-h-[200px]">
+    <div
+      ref={setNodeRef}
+      className={`glass-surface rounded-2xl p-4 flex flex-col min-h-[200px] transition-all duration-200 ${
+        isOver ? "border-indigo-400/30 bg-white/[0.09]" : ""
+      }`}
+    >
       {/* Column header */}
       <div className="flex items-center gap-2.5 mb-4 sticky top-0 z-10">
         <div className={`w-2 h-2 rounded-full ${statusColors[status]}`} />

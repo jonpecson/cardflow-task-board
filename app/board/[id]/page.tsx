@@ -3,6 +3,17 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  closestCenter,
+  type DragStartEvent,
+  type DragEndEvent,
+} from "@dnd-kit/core";
 import { useStore } from "@/lib/store";
 import { boardService } from "@/lib/services/boardService";
 import { taskService } from "@/lib/services/taskService";
@@ -16,6 +27,7 @@ import {
   FilterSortState,
 } from "@/lib/types";
 import { TaskColumn } from "@/components/TaskColumn";
+import { TaskCard } from "@/components/TaskCard";
 import { FilterSortBar } from "@/components/FilterSortBar";
 import { Button } from "@/components/ui/Button";
 import { CreateTaskModal } from "@/components/modals/CreateTaskModal";
@@ -30,11 +42,17 @@ export default function BoardDetailPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [board, setBoard] = useState<Board | null>(null);
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [filterSort, setFilterSort] = useState<FilterSortState>({
     statusFilter: "all",
     sortField: "createdAt",
     sortDirection: "desc",
   });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } })
+  );
 
   useEffect(() => {
     setLoading(true);
@@ -143,6 +161,26 @@ export default function BoardDetailPage() {
 
   function handleFilterSortChange(updates: Partial<FilterSortState>) {
     setFilterSort((prev) => ({ ...prev, ...updates }));
+  }
+
+  function handleDragStart(event: DragStartEvent) {
+    const task = event.active.data.current?.task as Task | undefined;
+    setActiveTask(task ?? null);
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    setActiveTask(null);
+
+    const { active, over } = event;
+    if (!over) return;
+
+    const taskId = active.id as string;
+    const newStatus = over.id as TaskStatus;
+    const task = active.data.current?.task as Task | undefined;
+
+    if (!task || task.status === newStatus) return;
+
+    handleUpdateTask(taskId, { status: newStatus });
   }
 
   // Loading
@@ -258,25 +296,43 @@ export default function BoardDetailPage() {
         </div>
 
         {/* Task Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {STATUS_COLUMNS.map((status) => {
-            const isHidden =
-              filterSort.statusFilter !== "all" &&
-              filterSort.statusFilter !== status;
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {STATUS_COLUMNS.map((status) => {
+              const isHidden =
+                filterSort.statusFilter !== "all" &&
+                filterSort.statusFilter !== status;
 
-            if (isHidden) return null;
+              if (isHidden) return null;
 
-            return (
-              <TaskColumn
-                key={status}
-                status={status}
-                tasks={tasksByStatus[status]}
+              return (
+                <TaskColumn
+                  key={status}
+                  status={status}
+                  tasks={tasksByStatus[status]}
+                  onUpdateTask={handleUpdateTask}
+                  onDeleteTask={handleDeleteTask}
+                />
+              );
+            })}
+          </div>
+
+          <DragOverlay dropAnimation={null}>
+            {activeTask ? (
+              <TaskCard
+                task={activeTask}
                 onUpdateTask={handleUpdateTask}
                 onDeleteTask={handleDeleteTask}
+                isDragOverlay
               />
-            );
-          })}
-        </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
 
         {/* Task count */}
         <div className="mt-6 text-center">
