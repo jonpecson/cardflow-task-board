@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#0a0a1a] text-white antialiased;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/10 backdrop-blur-xl border border-white/10 shadow-lg shadow-black/10;
+  }
+
+  .glass-hover {
+    @apply transition-all duration-300 ease-out;
+  }
+
+  .glass-hover:hover {
+    @apply bg-white/[0.14] shadow-xl shadow-black/20 -translate-y-0.5;
+  }
+
+  .glass-surface {
+    @apply bg-white/[0.06] backdrop-blur-xl border border-white/[0.08];
+  }
+
+  .glass-input {
+    @apply bg-white/[0.08] backdrop-blur-sm border border-white/[0.12]
+           text-white placeholder-white/40
+           focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-400/30
+           transition-all duration-200;
+  }
+
+  .glass-button {
+    @apply bg-white/10 backdrop-blur-sm border border-white/[0.12]
+           text-white font-medium
+           hover:bg-white/[0.18] hover:shadow-lg hover:shadow-indigo-500/10
+           active:scale-[0.98]
+           transition-all duration-200;
+  }
+
+  .glass-button-primary {
+    @apply bg-indigo-500/30 backdrop-blur-sm border border-indigo-400/20
+           text-white font-medium
+           hover:bg-indigo-500/40 hover:shadow-lg hover:shadow-indigo-500/20 hover:border-indigo-400/30
+           active:scale-[0.98]
+           transition-all duration-200;
+  }
+
+  .glass-button-danger {
+    @apply bg-red-500/20 backdrop-blur-sm border border-red-400/20
+           text-red-300 font-medium
+           hover:bg-red-500/30 hover:shadow-lg hover:shadow-red-500/10 hover:border-red-400/30
+           active:scale-[0.98]
+           transition-all duration-200;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
