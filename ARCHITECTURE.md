@@ -52,6 +52,7 @@ Using Prisma's `cuid()` for IDs instead of auto-increment integers. CUIDs are UR
 | Boards | `GET /api/boards` | Returns all boards with `_count.tasks` |
 | | `POST /api/boards` | Validates `name` is required, non-empty |
 | | `GET /api/boards/[id]` | Returns board + all tasks (used for initial page load) |
+| | `PATCH /api/boards/[id]` | Partial update — name, description, color |
 | | `DELETE /api/boards/[id]` | Checks board exists before deleting (404 if not) |
 | Tasks | `GET /api/tasks?boardId=` | Requires `boardId` query param, validates board exists |
 | | `POST /api/tasks` | Validates `boardId`, `title`, `status` enum, `priority` enum |
@@ -92,10 +93,15 @@ app/board/[id]/page.tsx (Board Detail)
 ### Service Layer
 API calls are abstracted into `boardService.ts` and `taskService.ts`. This separates network concerns from UI components and makes it easy to change the API implementation (e.g., switching from fetch to Server Actions) without touching component code.
 
+### Real-Time Sync (Bonus Feature)
+I implemented **cross-tab real-time updates using polling** rather than WebSockets:
+- **Why polling**: Next.js 14 API routes are stateless serverless functions. WebSockets require a persistent server process (e.g., `socket.io` + custom `server.ts`), which changes the deployment model and adds complexity. Polling achieves the same user-visible result — changes appear across tabs within seconds — with zero new dependencies.
+- **Implementation**: A generic `usePolling(callback, intervalMs)` hook in `lib/hooks/usePolling.ts` uses `useRef` to always call the latest callback and `setInterval` for the tick. The dashboard polls boards every 5s; the board detail page polls tasks every 5s but **skips updates while a drag is active** to avoid disrupting the user mid-interaction.
+
 ## What I Would Change
 
 ### With More Time
-- **Board editing**: Allow renaming boards and changing colors from the dashboard
+- **Board editing UI**: The PATCH API exists but the frontend modal was deprioritized
 - **Task descriptions**: Expandable card detail view for editing descriptions
 - **Analytics page**: Dashboard widget showing task completion rates per board
 - **Keyboard accessibility**: Full keyboard navigation for drag-and-drop and card interactions

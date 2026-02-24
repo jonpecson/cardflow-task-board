@@ -48,8 +48,11 @@ I used **Claude Code** (Anthropic's CLI agent) as my primary AI development tool
 | 100–115 min | Polish: Drag-and-drop between columns, responsive layout, loading states |
 | 115–120 min | Documentation: README, this document, architecture doc |
 
+### Bonus Feature Implemented
+I chose **Option B — Real-Time Updates** using a 5-second polling approach. I created a generic `usePolling` hook and wired it into both the dashboard (board list) and board detail page (task list). Polling pauses during drag operations to avoid disrupting the user. I chose polling over WebSockets because Next.js 14 API routes are stateless — WebSockets would require a custom server wrapper and add significant complexity for the same user-visible result.
+
 ### What I Would Add With More Time
-- Board editing (rename, change color) from the dashboard
+- Board editing UI (the PATCH API exists but the frontend modal was deprioritized)
 - Task description expansion/editing
 - Analytics dashboard with task completion percentages
 - Keyboard navigation for accessibility

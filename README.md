@@ -14,7 +14,13 @@ A modern task board application built with Next.js 14, React 18, TypeScript, Pri
 npm install
 ```
 
-Set up your `.env` file:
+Set up your `.env` file (copy the example and fill in your values):
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` with your database credentials:
 
 ```
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public&sslmode=require"
