@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -32,6 +32,7 @@ import { FilterSortBar } from "@/components/FilterSortBar";
 import { Button } from "@/components/ui/Button";
 import { CreateTaskModal } from "@/components/modals/CreateTaskModal";
 import { Logo } from "@/components/Logo";
+import { usePolling } from "@/lib/hooks/usePolling";
 
 export default function BoardDetailPage() {
   const params = useParams();
@@ -75,6 +76,19 @@ export default function BoardDetailPage() {
       })
       .finally(() => setLoading(false));
   }, [boardId, dispatch]);
+
+  const activeTaskRef = useRef<Task | null>(null);
+  activeTaskRef.current = activeTask;
+
+  const pollTasks = useCallback(() => {
+    if (activeTaskRef.current) return;
+    taskService
+      .fetchTasks(boardId)
+      .then((tasks) => dispatch({ type: "SET_TASKS", payload: tasks }))
+      .catch(() => {});
+  }, [boardId, dispatch]);
+
+  usePolling(pollTasks, 5000);
 
   const allTasks = state.tasks.filter((t) => t.boardId === boardId);
 

@@ -47,7 +47,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   └── api/
 │       ├── boards/
 │       │   ├── route.ts        # GET (list) / POST (create) boards
-│       │   └── [id]/route.ts   # GET (detail) / DELETE board
+│       │   └── [id]/route.ts   # GET (detail) / PATCH (update) / DELETE board
 │       └── tasks/
 │           ├── route.ts        # GET (list by boardId) / POST (create) tasks
 │           └── [id]/route.ts   # PATCH (update) / DELETE task
@@ -65,6 +65,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   ├── types.ts                # TypeScript types and enums
 │   ├── prisma.ts               # Prisma client singleton
 │   ├── store.tsx               # React context for client-side state
+│   ├── hooks/
+│   │   └── usePolling.ts       # Generic polling hook (useRef + setInterval)
 │   └── services/
 │       ├── boardService.ts     # Board API calls (fetch-based)
 │       └── taskService.ts      # Task API calls (fetch-based)
@@ -84,6 +86,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | GET | `/api/boards` | List all boards with task counts |
 | POST | `/api/boards` | Create a board (requires `name`) |
 | GET | `/api/boards/[id]` | Get board with all tasks |
+| PATCH | `/api/boards/[id]` | Update board (name, description, color) |
 | DELETE | `/api/boards/[id]` | Delete board + cascade tasks |
 | GET | `/api/tasks?boardId=` | List tasks for a board |
 | POST | `/api/tasks` | Create a task (requires `boardId`, `title`) |
@@ -109,3 +112,4 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - **Glassmorphism UI**: Translucent panels, backdrop blur, glow accents
 - **PostgreSQL**: Data persists across restarts via AWS RDS
 - **Cascade Delete**: Deleting a board removes all its tasks
+- **Real-Time Sync**: Cross-tab updates via 5-second polling (pauses during drag)

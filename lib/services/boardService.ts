@@ -33,6 +33,22 @@ export const boardService = {
     return res.json();
   },
 
+  async updateBoard(
+    id: string,
+    updates: { name?: string; description?: string; color?: string }
+  ): Promise<Board> {
+    const res = await fetch(`/api/boards/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || "Failed to update board");
+    }
+    return res.json();
+  },
+
   async deleteBoard(id: string): Promise<void> {
     const res = await fetch(`/api/boards/${id}`, { method: "DELETE" });
     if (!res.ok) throw new Error("Failed to delete board");

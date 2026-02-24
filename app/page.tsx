@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useStore } from "@/lib/store";
 import { boardService } from "@/lib/services/boardService";
+import { usePolling } from "@/lib/hooks/usePolling";
 import { BoardCard } from "@/components/BoardCard";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +22,15 @@ export default function DashboardPage() {
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   }, [dispatch]);
+
+  const pollBoards = useCallback(() => {
+    boardService
+      .fetchBoards()
+      .then((boards) => dispatch({ type: "SET_BOARDS", payload: boards }))
+      .catch(() => {});
+  }, [dispatch]);
+
+  usePolling(pollBoards, 5000);
 
   const boards = state.boards;
   const totalTasks = boards.reduce(

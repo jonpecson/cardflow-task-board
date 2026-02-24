@@ -33,6 +33,51 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
   }
 }
 
+// PATCH /api/boards/[id] — update board
+export async function PATCH(request: NextRequest, { params }: RouteParams) {
+  try {
+    const body = await request.json();
+    const { name, description, color } = body;
+
+    if (name !== undefined && typeof name === "string" && !name.trim()) {
+      return NextResponse.json(
+        { error: "Board name cannot be empty" },
+        { status: 400 }
+      );
+    }
+
+    const existing = await prisma.board.findUnique({
+      where: { id: params.id },
+    });
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Board not found" },
+        { status: 404 }
+      );
+    }
+
+    const data: Record<string, unknown> = {};
+    if (name !== undefined) data.name = name.trim();
+    if (description !== undefined) data.description = description || null;
+    if (color !== undefined) data.color = color || null;
+
+    const board = await prisma.board.update({
+      where: { id: params.id },
+      data,
+      include: { _count: { select: { tasks: true } } },
+    });
+
+    return NextResponse.json(board);
+  } catch (error) {
+    console.error("PATCH /api/boards/[id] error:", error);
+    return NextResponse.json(
+      { error: "Failed to update board" },
+      { status: 500 }
+    );
+  }
+}
+
 // DELETE /api/boards/[id] — delete board (cascades tasks)
 export async function DELETE(_request: NextRequest, { params }: RouteParams) {
   try {
